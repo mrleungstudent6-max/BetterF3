@@ -70,7 +70,7 @@ jobs:
 
       - name: Release Version to GitHub
         uses: softprops/action-gh-release@v3
-        if: ${{ github.event.inputs.release }}
+        if: ${{ github.event.inputs.release == 'true' }}
         with:
           body_path: ${{ github.workspace }}/build/CHANGELOG.md
           tag_name: v${{ env.mod_version }}
@@ -82,7 +82,7 @@ jobs:
             **/build/libs/BetterF3-*-Forge-*.jar
 
       - name: Release Version to 3rd Parties
-        if: ${{ github.event.inputs.release && github.triggering_actor == 'TreyRuffy' }}
+        if: ${{ github.event.inputs.release == 'true' && github.triggering_actor == 'TreyRuffy' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CURSE_API_KEY: ${{ secrets.TREY_CURSE_API_KEY }}
