@@ -9,15 +9,18 @@ import net.minecraftforge.fml.ModLoadingContext;
  */
 public final class ForgeModMenu {
 
-  private ForgeModMenu() {
-    // Do nothing
-  }
+    private ForgeModMenu() {
+        // Do nothing
+    }
 
-  /**
-   * Registers BetterF3 in the mod menu.
-   */
-  public static void registerModsPage() {
-    ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
-    () -> new ConfigScreenHandler.ConfigScreenFactory((client, parent) -> new ModConfigScreen(parent)));
-  }
+    /**
+     * Registers BetterF3 in the mod menu.
+     */
+    public static void registerModsPage() {
+        ModLoadingContext.get()
+                .registerExtensionPoint(
+                        ConfigScreenHandler.ConfigScreenFactory.class,
+                        () -> new ConfigScreenHandler.ConfigScreenFactory(
+                                (client, parent) -> new ModConfigScreen(parent)));
+    }
 }

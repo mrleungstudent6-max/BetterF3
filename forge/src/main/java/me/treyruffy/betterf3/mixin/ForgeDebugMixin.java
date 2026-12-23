@@ -41,6 +41,19 @@ public abstract class ForgeDebugMixin {
   @Shadow protected abstract List<String> getSystemInformation();
 
   /**
+   * Applies the font scale. The shared mixin targets code that Forge moved out of the render method.
+   *
+   * @param context Draw Context
+   * @param ci Callback info
+   */
+  @Inject(method = "drawText", at = @At("HEAD"))
+  public void scaleText(final GuiGraphics context, final CallbackInfo ci) {
+    if (!GeneralOptions.disableMod) {
+      context.pose().scale((float) GeneralOptions.fontScale, (float) GeneralOptions.fontScale, 1F);
+    }
+  }
+
+  /**
    * Renders the text on the left side of the screen.
    *
    * @param context Draw Context
