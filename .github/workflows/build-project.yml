@@ -45,7 +45,8 @@ jobs:
         run: ./gradlew build --stacktrace
 
       - name: Submit dependency graph
-        if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork }}
+        # Needs the dependency graph to be enabled in the repository settings
+        if: ${{ github.repository == 'TreyRuffy/BetterF3' && (github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork) }}
         uses: gradle/actions/dependency-submission@v6
         with:
           dependency-graph: generate-and-submit
