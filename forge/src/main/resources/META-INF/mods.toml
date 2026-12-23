@@ -1,0 +1,35 @@
+modLoader = "javafml"
+loaderVersion = "*"
+license = "MIT"
+issueTrackerURL="https://github.com/mrleungstudent6-max/BetterF3/issues/"
+clientSideOnly = true
+
+[[mods]]
+modId = "betterf3"
+version = "${version}"
+displayName = "BetterF3"
+displayURL="https://github.com/mrleungstudent6-max/BetterF3/"
+logoFile="icon.png"
+authors = "TreyRuffy and cominixo"
+description = '''
+Better F3 for Minecraft Forge (unofficial port)
+Replaces Minecraft's original debug HUD with a highly customizable, more human-readable HUD.
+
+The creator would like to thank:
+- cominixo for creating the Fabric version of the mod
+- Nirewen for creating the icon
+'''
+
+[[dependencies.betterf3]]
+modId = "forge"
+mandatory = true
+versionRange = "${forge_range}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.betterf3]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_range}"
+ordering = "NONE"
+side = "CLIENT"
