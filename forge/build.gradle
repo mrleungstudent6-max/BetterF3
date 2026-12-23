@@ -1,134 +1,96 @@
 plugins {
-    id "com.github.johnrengelman.shadow" version "8.1.1" // Use Shadow to make a JAR with dependencies
+    id 'java'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '7.0.42'
 }
 
-configurations {
-    common
-    shadowCommon // Don't use shadow from the shadow plugin because we don't want IDEA to index this.
-    compileClasspath.extendsFrom common
-    runtimeClasspath.extendsFrom common
-    developmentForge.extendsFrom common
+// Versions are shared with the Fabric and NeoForge modules through the root gradle.properties.
+def rootProps = new Properties()
+file('../gradle.properties').withInputStream { rootProps.load(it) }
+def prop = { String name -> rootProps.getProperty(name) }
+
+def minecraftVersion = prop('forge_minecraft_version')
+def javaVersion = prop('forge_java_version') as int
+
+version = prop('mod_version')
+group = prop('maven_group')
+base.archivesName = prop('archives_base_name')
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+    withSourcesJar()
 }
 
-architectury {
-    platformSetupLoomIde()
-    forge() // Tells Architectury this is a Forge mod
-}
-
-loom {
-    accessWidenerPath = project(":common").loom.accessWidenerPath
-
-    forge {
-        convertAccessWideners = true
-        extraAccessWideners.add loom.accessWidenerPath.get().asFile.name
-        mixinConfigs = [
-                "betterf3.mixins.json",
-                "betterf3.forge.mixins.json"
-        ] // Mixin files used for this Forge Mod
-        // betterf3.mixins.json is in the common directory
-        // betterf3.forge.mixins.json is in the forge directory
+minecraft {
+    if (prop('forge_official_mappings') == 'true') {
+        mappings channel: 'official', version: minecraftVersion
     }
+
+    // Uses src/main/resources/META-INF/accesstransformer.cfg, which mirrors common's betterf3.accesswidener.
+    accessTransformer = true
+
     runs {
-        client {
-            property 'mixin.debug', 'true' // Tells forge to have debug on for Mixins
+        configureEach {
+            workingDir.convention layout.projectDirectory.dir('run')
+            args '--mixin.config=betterf3.mixins.json', '--mixin.config=betterf3.forge.mixins.json'
         }
+        register('client')
     }
 }
 
 repositories {
-    maven { url "https://maven.shedaniel.me/" } // Repository for cloth-config
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
 }
 
 dependencies {
-    // Minecraft Forge API
-    forge "net.minecraftforge:forge:${rootProject.minecraft_version}-${rootProject.forge_version}"
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraftVersion}-${prop('forge_version')}")
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+}
 
-    common(project(path: ":common", configuration: "namedElements")) { transitive false }
-    shadowCommon(project(path: ":common", configuration: "transformProductionForge")) { transitive = false }
+// Cloth Config has no Forge release for this Minecraft version, so the shared config screens are compiled against
+// the small vanilla-widget replacement in me.treyruffy.betterf3.clothcompat.
+def commonSources = tasks.register('commonSources', Sync) {
+    from '../common/src/main/java'
+    into layout.buildDirectory.dir('generated/sources/common')
+    filteringCharset = 'UTF-8'
+    filter { String line -> line.replace('me.shedaniel.clothconfig2', 'me.treyruffy.betterf3.clothcompat') }
+}
+
+sourceSets.main {
+    java.srcDir commonSources
+    resources.srcDir '../common/src/main/resources'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = javaVersion
 }
 
 processResources {
-    // Replaces the version in mods.toml with the project version
-    inputs.property "version", project.version
-
-    filesMatching("META-INF/mods.toml") {
-        expand "version": project.version
+    def props = [
+            version           : project.version.toString(),
+            forge_range       : prop('forge_version_range'),
+            minecraft_range   : prop('forge_minecraft_version_range')
+    ]
+    inputs.properties props
+    exclude '*.accesswidener'
+    filesMatching('META-INF/mods.toml') {
+        expand props
     }
-}
-
-shadowJar {
-    // Excludes these files from the JAR file
-    exclude "fabric.mod.json"
-
-    configurations = [project.configurations.shadowCommon]
-    archiveClassifier.set("dev-shadow")
-}
-
-remapJar {
-    inputFile.set(shadowJar.archiveFile)
-    dependsOn(shadowJar)
-    archiveClassifier.set("Forge-${rootProject.minecraft_version}")
-
-    from rootProject.file("LICENSE.txt")
 }
 
 jar {
-    archiveClassifier.set("dev")
-}
-
-java {
-    withSourcesJar()
-}
-
-sourcesJar {
-    def commonSources = project(":common").sourcesJar
-    dependsOn commonSources
-    from commonSources.archiveFile.map { zipTree(it) }
-}
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-        }
-    }
-}
-
-unifiedPublishing {
-    project {
-        displayName.set("BetterF3 MinecraftForge v${project.version} (${project.supported_minecraft_versions})")
-        version = project.version
-        changelog = releaseChangelog()
-        List<String> mcVersions = project.supported_minecraft_versions_list.split(",")
-        gameVersions.set(mcVersions)
-        gameLoaders = ["forge"]
-
-        mainPublication tasks.remapJar
-
-        relations {
-            depends {
-                curseforge.set "cloth-config"
-                modrinth.set "cloth-config"
-            }
-        }
-
-        var CURSE_API_KEY = project.findProperty("CURSE_API_KEY") ?: System.getenv("CURSE_API_KEY")
-        if (CURSE_API_KEY != null && CURSE_API_KEY instanceof String) {
-            curseforge {
-                token.set CURSE_API_KEY
-                id = rootProject.curseforge_id
-                gameVersions.addAll ("Java 21")
-                releaseType = "beta"
-            }
-        }
-
-        var MODRINTH_TOKEN = project.findProperty("MODRINTH_TOKEN") ?: System.getenv("MODRINTH_TOKEN")
-        if (MODRINTH_TOKEN != null && MODRINTH_TOKEN instanceof String) {
-            modrinth {
-                token.set MODRINTH_TOKEN
-                id = rootProject.modrinth_id
-                releaseType = project.releaseType
-            }
-        }
+    archiveClassifier = "Forge-${minecraftVersion}"
+    from '../LICENSE.txt'
+    manifest {
+        attributes(
+                'Implementation-Title': 'BetterF3',
+                'Implementation-Version': project.version,
+                'MixinConfigs': 'betterf3.mixins.json,betterf3.forge.mixins.json'
+        )
     }
 }
