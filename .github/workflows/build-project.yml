@@ -54,7 +54,7 @@ jobs:
           cat $GITHUB_WORKSPACE/gradle.properties | grep ^mod_version >> $GITHUB_ENV
 
       - name: Archives Results
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: BetterF3-${{ env.mod_version }}-mc${{ env.minecraft_version }}
           path: |
