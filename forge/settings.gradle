@@ -1,0 +1,7 @@
+// The Forge module is a standalone Gradle build because it uses ForgeGradle 7 instead of Architectury Loom.
+// Build it with `./gradlew build` from this directory.
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'BetterF3-Forge'

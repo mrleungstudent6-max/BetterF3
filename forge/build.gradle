@@ -1,0 +1,96 @@
+plugins {
+    id 'java'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '7.0.42'
+}
+
+// Versions are shared with the Fabric and NeoForge modules through the root gradle.properties.
+def rootProps = new Properties()
+file('../gradle.properties').withInputStream { rootProps.load(it) }
+def prop = { String name -> rootProps.getProperty(name) }
+
+def minecraftVersion = prop('forge_minecraft_version')
+def javaVersion = prop('forge_java_version') as int
+
+version = prop('mod_version')
+group = prop('maven_group')
+base.archivesName = prop('archives_base_name')
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+    withSourcesJar()
+}
+
+minecraft {
+    if (prop('forge_official_mappings') == 'true') {
+        mappings channel: 'official', version: minecraftVersion
+    }
+
+    // Uses src/main/resources/META-INF/accesstransformer.cfg, which mirrors common's betterf3.accesswidener.
+    accessTransformer = true
+
+    runs {
+        configureEach {
+            workingDir.convention layout.projectDirectory.dir('run')
+            args '--mixin.config=betterf3.mixins.json'
+        }
+        register('client')
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraftVersion}-${prop('forge_version')}")
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+}
+
+// Cloth Config has no Forge release for this Minecraft version, so the shared config screens are compiled against
+// the small vanilla-widget replacement in me.treyruffy.betterf3.clothcompat.
+def commonSources = tasks.register('commonSources', Sync) {
+    from '../common/src/main/java'
+    into layout.buildDirectory.dir('generated/sources/common')
+    filteringCharset = 'UTF-8'
+    filter { String line -> line.replace('me.shedaniel.clothconfig2', 'me.treyruffy.betterf3.clothcompat') }
+}
+
+sourceSets.main {
+    java.srcDir commonSources
+    resources.srcDir '../common/src/main/resources'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = javaVersion
+}
+
+processResources {
+    def props = [
+            version           : project.version.toString(),
+            forge_range       : prop('forge_version_range'),
+            minecraft_range   : prop('forge_minecraft_version_range')
+    ]
+    inputs.properties props
+    exclude '*.accesswidener'
+    filesMatching('META-INF/mods.toml') {
+        expand props
+    }
+}
+
+jar {
+    archiveClassifier = "Forge-${minecraftVersion}"
+    from '../LICENSE.txt'
+    manifest {
+        attributes(
+                'Implementation-Title': 'BetterF3',
+                'Implementation-Version': project.version,
+                'MixinConfigs': 'betterf3.mixins.json'
+        )
+    }
+}

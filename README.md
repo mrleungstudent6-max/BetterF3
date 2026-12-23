@@ -1,8 +1,8 @@
 <div style="text-align: center;"><h1 >BetterF3</h1>
 <br />
 
-[![Version](https://img.shields.io/badge/dynamic/json?color=ed37aa&label=Version&query=%24%5B%27promos%27%5D%5B%2726.3-latest%27%5D&url=https%3A%2F%2Fapi.modrinth.com%2Fupdates%2Fbetterf3%2Fforge%5Fupdates.json?cacheSeconds=2592000)](https://modrinth.com/mod/betterf3)
-[![Minecraft Versions](https://img.shields.io/badge/Minecraft-1.16.2--26.3+-9450cc)](http://files.minecraftforge.net/)
+[![Version](https://img.shields.io/badge/dynamic/json?color=ed37aa&label=Version&query=%24%5B%27promos%27%5D%5B%2726.4.1-latest%27%5D&url=https%3A%2F%2Fapi.modrinth.com%2Fupdates%2Fbetterf3%2Fforge%5Fupdates.json?cacheSeconds=2592000)](https://modrinth.com/mod/betterf3)
+[![Minecraft Versions](https://img.shields.io/badge/Minecraft-1.16.2--26.4.1-9450cc)](http://files.minecraftforge.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2230f2.svg)](https://github.com/TreyRuffy/BetterF3/blob/architectury/26.3/LICENSE.txt)
 <br/>
 [![Twitter: TreyRuffy](https://img.shields.io/twitter/follow/TreyRuffy.svg?style=social)](https://twitter.com/TreyRuffy)
@@ -15,6 +15,9 @@ human-readable HUD.<br/>
 You can customize colors, position, add spacings, and more.
 </blockquote>
 
+> This is an unofficial fork of [TreyRuffy/BetterF3](https://github.com/TreyRuffy/BetterF3). It adds Minecraft 26.4 and
+> 26.4.1 support, and Forge builds for the versions that upstream only released for Fabric and NeoForge.
+
 <h3 align="center">
 <a href="https://modrinth.com/mod/betterf3" target="_blank">Modrinth Homepage</a> |
 <a href="https://www.curseforge.com/minecraft/mc-mods/betterf3/" target="_blank">CurseForge Homepage</a>
@@ -25,7 +28,8 @@ You can customize colors, position, add spacings, and more.
 
 ```sh
 Just place this mod into your mods folder
-(Optional) Download Cloth Config API on Forge or Mod Menu on Fabric
+Download Cloth Config API on Fabric and NeoForge, and Fabric API on Fabric
+(Optional) Download Mod Menu on Fabric
 ```
 
 ## Configuration
@@ -33,9 +37,43 @@ Just place this mod into your mods folder
 * It is recommended to download [ModMenu](https://www.curseforge.com/minecraft/mc-mods/modmenu/) to access the
   configuration menu, however you can use F3+M while in-game to open the menu.
 
-***Forge***
-* It is recommended to download [Cloth Config API](https://www.curseforge.com/minecraft/mc-mods/cloth-config/) to access the configuration menu in the Minecraft client.<br/>
+***NeoForge***
+* [Cloth Config API](https://www.curseforge.com/minecraft/mc-mods/cloth-config/) is required.
 * You can also modify the configuration in `config/betterf3.toml`.
+
+***Forge***
+* No other mods are required. Open the menu with F3+M or from the mod list.
+* You can also modify the configuration in `config/betterf3.toml`.
+
+## Branches
+
+| Branch                 | Minecraft       | Loaders                 |
+|------------------------|-----------------|-------------------------|
+| `main`                 | 26.4, 26.4.1    | Fabric, NeoForge, Forge |
+| `architectury/26.3`    | 26.3            | Fabric, NeoForge, Forge |
+| `architectury/26.2`    | 26.2            | Fabric, NeoForge, Forge |
+| `architectury/26.1`    | 26.1 - 26.1.2   | Fabric, NeoForge, Forge |
+| `architectury/1.21.11` | 1.21.11         | Fabric, NeoForge, Forge |
+| `architectury/1.21.10` | 1.21.9, 1.21.10 | Fabric, NeoForge, Forge |
+| `architectury/1.21.6`  | 1.21.6 - 1.21.8 | Fabric, NeoForge, Forge |
+| `architectury/1.21.5`  | 1.21.5          | Fabric, NeoForge, Forge |
+| `architectury/1.21.4`  | 1.21.4          | Fabric, NeoForge, Forge |
+| `architectury/1.21.3`  | 1.21.3          | Fabric, NeoForge, Forge |
+| `architectury/1.21`    | 1.21, 1.21.1    | Fabric, NeoForge, Forge |
+| `architectury/1.20.6`  | 1.20.6          | Fabric, NeoForge, Forge |
+
+Minecraft 1.20.5 and 1.21.2 are missing for Forge, because Forge itself was never released for them.
+
+## Building
+
+```sh
+# Fabric and NeoForge
+./gradlew build
+
+# Forge, which is a separate build that uses ForgeGradle
+cd forge
+./gradlew build
+```
 
 ## Features
 Each line is part of a Module, you can:

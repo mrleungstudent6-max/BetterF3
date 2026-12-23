@@ -6,6 +6,7 @@ import me.cominixo.betterf3.utils.DebugLine;
 import me.cominixo.betterf3.utils.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.debug.DebugFact;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.TextColor;
 
@@ -47,16 +48,13 @@ public class SoundModule extends BaseModule {
      */
     public void update(final Minecraft client) {
 
-        final String debugString = client.getSoundManager().getChannelDebugString();
-        final String[] staticHandlerList = debugString
-                .substring(8)
-                .substring(0, debugString.indexOf(" "))
-                .replace(" +", "")
-                .split("/");
-        final String[] streamingHandlerList = debugString
-                .substring(debugString.indexOf("+") + 1)
-                .replace(" ", "")
-                .split("/");
+        // The fact reads "<used>/<max> static + <used>/<max> streaming"
+        final DebugFact channelFact = new DebugFact();
+        client.getSoundManager().fillChannelDebug(channelFact);
+        final String[] channels = channelFact.result().getString().split(" \\+ ");
+        final String[] staticHandlerList = channels[0].replace(" static", "").split("/");
+        final String[] streamingHandlerList =
+                channels[1].replace(" streaming", "").split("/");
 
         final String playing = I18n.get("text.betterf3.line.playing");
         final String maximum = I18n.get("text.betterf3.line.maximum");

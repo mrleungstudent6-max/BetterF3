@@ -22,6 +22,8 @@ permissions:
 
 jobs:
   crowdin-tasks:
+    # The Crowdin credentials only exist upstream
+    if: github.repository == 'TreyRuffy/BetterF3'
     runs-on: ubuntu-latest
 
     steps:

@@ -6,15 +6,20 @@ import static me.cominixo.betterf3.utils.Utils.lastAnimationUpdate;
 import static me.cominixo.betterf3.utils.Utils.xPos;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import me.cominixo.betterf3.config.GeneralOptions;
+import me.cominixo.betterf3.utils.DebugRenderer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
-import net.minecraft.client.gui.components.debug.DebugEntryNoop;
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Util;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,6 +27,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -39,11 +45,15 @@ public abstract class DebugMixin {
     @Shadow
     private Minecraft minecraft;
 
-    @Unique
-    private static final Identifier BETTERF3_RESOURCE = DebugScreenEntries.register("betterf3", new DebugEntryNoop());
+    @Final
+    @Shadow
+    private Font font;
 
     @Unique
-    private static final List<Identifier> BETTERF3_LIST = List.of(BETTERF3_RESOURCE);
+    // Never registered, so vanilla skips it. It only keeps the list of enabled entries from being empty, which would
+    // stop the overlay (and its charts) from rendering at all.
+    private static final List<ResourceKey<DebugScreenEntry>> BETTERF3_LIST = List.of(ResourceKey.create(
+            ClientRegistries.DEBUG_SCREEN_ENTRY, Identifier.fromNamespaceAndPath("betterf3", "betterf3")));
 
     @Unique
     private boolean betterf3$posePushed;
@@ -78,7 +88,7 @@ public abstract class DebugMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/client/gui/components/debug/DebugScreenEntryList;getCurrentlyEnabled()Ljava/util/Collection;"))
-    private Collection<Identifier> currentlyEnabled(final DebugScreenEntryList instance) {
+    private Collection<ResourceKey<DebugScreenEntry>> currentlyEnabled(final DebugScreenEntryList instance) {
         if (!GeneralOptions.disableMod && this.minecraft.debugEntries.isOverlayVisible()) {
             return BETTERF3_LIST;
         }
@@ -117,6 +127,37 @@ public abstract class DebugMixin {
         if (!GeneralOptions.disableMod && this.minecraft.debugEntries.isOverlayVisible()) {
             graphics.pose().scale((float) GeneralOptions.fontScale, (float) GeneralOptions.fontScale);
         }
+    }
+
+    /**
+     * Renders the modules after vanilla laid out its (empty) columns and before the charts, so that the charts stay on
+     * top. Nothing is modified, this is only used to read the scaled width of the debug overlay.
+     *
+     * @param width the scaled screen width
+     * @param graphics Draw Context
+     * @return the unmodified width
+     */
+    @ModifyVariable(
+            method = "extractRenderState",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;nextStratum()V",
+                            ordinal = 1),
+            name = "scaledScreenWidth")
+    private int renderModules(final int width, final GuiGraphicsExtractor graphics) {
+        if (GeneralOptions.disableMod || !this.minecraft.debugEntries.isOverlayVisible()) {
+            return width;
+        }
+
+        final List<Component> leftList =
+                DebugRenderer.newText(this.minecraft, true, Collections.emptyList(), Collections.emptyList());
+        DebugRenderer.drawLeftText(leftList, graphics, width, this.font, null);
+
+        final List<Component> rightList =
+                DebugRenderer.newText(this.minecraft, false, Collections.emptyList(), Collections.emptyList());
+        DebugRenderer.drawRightText(rightList, graphics, width, this.font, null);
+        return width;
     }
 
     /**
