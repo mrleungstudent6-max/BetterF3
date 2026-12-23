@@ -65,7 +65,7 @@ jobs:
 
       - name: Release Version to GitHub
         uses: softprops/action-gh-release@v1
-        if: ${{ github.event.inputs.release }}
+        if: ${{ github.event.inputs.release == 'true' }}
         with:
           body_path: ${{ github.workspace }}/build/CHANGELOG.md
           tag_name: v${{ env.mod_version }}
@@ -77,7 +77,7 @@ jobs:
 
       - name: Release Version to 3rd Parties
         uses: gradle/gradle-build-action@v2
-        if: ${{ github.event.inputs.release && github.triggering_actor == 'TreyRuffy' }}
+        if: ${{ github.event.inputs.release == 'true' && github.triggering_actor == 'TreyRuffy' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CURSE_API_KEY: ${{ secrets.TREY_CURSE_API_KEY }}
@@ -86,7 +86,7 @@ jobs:
             arguments: publish publishUnified --stacktrace
       - name: Release Version to 3rd Parties
         uses: gradle/gradle-build-action@v2
-        if: ${{ github.event.inputs.release && github.triggering_actor == 'cominixo' }}
+        if: ${{ github.event.inputs.release == 'true' && github.triggering_actor == 'cominixo' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CURSE_API_KEY: ${{ secrets.CURSE_API_KEY }}
