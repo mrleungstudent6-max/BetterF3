@@ -42,6 +42,10 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew build --stacktrace
 
+      - name: Build the Forge module
+        working-directory: forge
+        run: ./gradlew build --stacktrace
+
       - name: Setup Environment Variables
         run: |
           cat $GITHUB_WORKSPACE/gradle.properties | grep ^supported_minecraft_versions >> $GITHUB_ENV

@@ -1,6 +1,6 @@
 package me.treyruffy.betterf3.mixin;
 
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import me.cominixo.betterf3.config.GeneralOptions;
 import me.cominixo.betterf3.utils.DebugRenderer;
@@ -15,32 +15,19 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Debug Lambda Mixin.
+ * The Debug Screen Overlay.
  */
 @Mixin(DebugScreenOverlay.class)
 public abstract class ForgeDebugMixin {
-  @Shadow @Final
+
+  @Shadow
+  @Final
   private Minecraft minecraft;
-  @Shadow @Final private Font font;
-
-  /**
-   * Gets the information on the left side of the screen.
-   *
-   * @return the game information
-   */
-  @SuppressWarnings("checkstyle:MethodName")
-  @Shadow protected abstract List<String> getGameInformation();
-
-  /**
-   * Gets the information on the right side of the screen.
-   *
-   * @return the system information
-   */
-  @SuppressWarnings("checkstyle:MethodName")
-  @Shadow protected abstract List<String> getSystemInformation();
+  @Shadow
+  @Final
+  private Font font;
 
   /**
    * Renders the text on the screen.
@@ -50,60 +37,21 @@ public abstract class ForgeDebugMixin {
    * @param bl          the left side
    * @param ci          the callback info
    */
-  @Inject(method = "renderLines", at = @At(value = "HEAD"), cancellable = true, order = 2000)
+  @Inject(method = "renderLines", at = @At(value = "HEAD"), cancellable = true)
   public void drawText(final GuiGraphics guiGraphics, final List<String> list, final boolean bl, final CallbackInfo ci) {
 
-    if (GeneralOptions.disableMod) {
+    if (GeneralOptions.disableMod || !this.minecraft.debugEntries.isF3Visible()) {
       return;
     }
 
     if (bl) {
-      final List<Component> leftList = DebugRenderer.newText(this.minecraft, true, this.getGameInformation(), this.getSystemInformation());
-      DebugRenderer.drawLeftText(leftList, guiGraphics, this.minecraft, this.font, list);
+      final List<Component> leftList = DebugRenderer.newText(this.minecraft, true, Collections.emptyList(), Collections.emptyList());
+      DebugRenderer.drawLeftText(leftList, guiGraphics, this.minecraft, this.font, Collections.emptyList());
     } else {
-      final List<Component> rightList = DebugRenderer.newText(this.minecraft, false, this.getGameInformation(), this.getSystemInformation());
-      DebugRenderer.drawRightText(rightList, guiGraphics, this.minecraft, this.font, list);
+      final List<Component> rightList = DebugRenderer.newText(this.minecraft, false, Collections.emptyList(), Collections.emptyList());
+      DebugRenderer.drawRightText(rightList, guiGraphics, this.minecraft, this.font, Collections.emptyList());
     }
 
     ci.cancel();
-  }
-
-  /**
-   * Sets collect game information text to an empty list.
-   *
-   * @param cir the callback info returnable
-   */
-  @Inject(method = "getGameInformation", at = @At("HEAD"), cancellable = true)
-  public void collectGameInformationText(final CallbackInfoReturnable<List<String>> cir) {
-    if (GeneralOptions.disableMod) {
-      return;
-    }
-    cir.setReturnValue(new ArrayList<>());
-  }
-
-  /**
-   * Sets collect system information text to an empty list.
-   *
-   * @param cir the callback info returnable
-   */
-  @Inject(method = "getSystemInformation", at = @At("HEAD"), cancellable = true)
-  public void collectSystemInformationText(final CallbackInfoReturnable<List<String>> cir) {
-    if (GeneralOptions.disableMod) {
-      return;
-    }
-    cir.setReturnValue(new ArrayList<>());
-  }
-
-  /**
-   * Sets overlay help text to an empty list.
-   *
-   * @param cir the callback info returnable
-   */
-  @Inject(method = "getOverlayHelp", at = @At("HEAD"), cancellable = true)
-  public void collectGetOverlayHelpText(final CallbackInfoReturnable<List<String>> cir) {
-    if (GeneralOptions.disableMod) {
-      return;
-    }
-    cir.setReturnValue(new ArrayList<>());
   }
 }
