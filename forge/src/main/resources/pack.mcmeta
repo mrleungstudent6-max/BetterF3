@@ -1,7 +1,6 @@
 {
   "pack": {
     "description": "BetterF3 resources",
-    "pack_format": 15,
-    "_comment": "A pack_format of 15"
+    "pack_format": 55
   }
 }

@@ -9,6 +9,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.profiling.ProfilerFiller;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -43,6 +44,20 @@ public abstract class ForgeDebugMixin {
   @Shadow protected abstract List<String> getSystemInformation();
 
   /**
+   * Applies the font scale. The shared mixin targets code that Forge moved out of the render method.
+   *
+   * @param profiler Profiler
+   * @param context Draw Context
+   * @param ci Callback info
+   */
+  @Inject(method = "drawText", at = @At("HEAD"))
+  public void scaleText(final ProfilerFiller profiler, final GuiGraphics context, final CallbackInfo ci) {
+    if (!GeneralOptions.disableMod) {
+      context.pose().scale((float) GeneralOptions.fontScale, (float) GeneralOptions.fontScale, 1F);
+    }
+  }
+
+  /**
    * Renders the text on the screen.
    *
    * @param guiGraphics the draw context
@@ -50,7 +65,7 @@ public abstract class ForgeDebugMixin {
    * @param bl          the left side
    * @param ci          the callback info
    */
-  @Inject(method = "renderLines", at = @At(value = "HEAD"), cancellable = true, order = 2000)
+  @Inject(method = "renderLines", at = @At(value = "HEAD"), cancellable = true)
   public void drawText(final GuiGraphics guiGraphics, final List<String> list, final boolean bl, final CallbackInfo ci) {
 
     if (GeneralOptions.disableMod) {
