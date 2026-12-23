@@ -17,6 +17,9 @@ on:
         default: false
         type: boolean
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build the Project
@@ -72,6 +75,7 @@ jobs:
           name: BetterF3 v${{ env.mod_version }}
           target_commitish: ${{ github.sha }}
           files: |
+            **/build/libs/BetterF3-*-NeoForge-*.jar
             **/build/libs/BetterF3-*-Fabric-*.jar
             **/build/libs/BetterF3-*-Forge-*.jar
 
