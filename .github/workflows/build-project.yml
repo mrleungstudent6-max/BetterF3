@@ -40,6 +40,10 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew build --stacktrace
 
+      - name: Build the Forge module
+        working-directory: forge
+        run: ./gradlew build --stacktrace
+
       - name: Submit dependency graph
         if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork }}
         uses: gradle/actions/dependency-submission@v6
@@ -74,6 +78,7 @@ jobs:
           files: |
             **/build/libs/BetterF3-*-NeoForge-*.jar
             **/build/libs/BetterF3-*-Fabric-*.jar
+            **/build/libs/BetterF3-*-Forge-*.jar
 
       - name: Release Version to 3rd Parties
         if: ${{ github.event.inputs.release && github.triggering_actor == 'TreyRuffy' }}
